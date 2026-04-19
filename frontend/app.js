@@ -31,7 +31,7 @@ credentialForm.addEventListener("submit", async (event) => {
 
   const result = await response.json().catch(() => ({}));
 
-  if (!response.ok) {
+  if (response.status != 200) {
     setFeedback(result.message || "Unable to save this credential.");
     return;
   }
@@ -95,7 +95,7 @@ credentialList.addEventListener("click", async (event) => {
       return;
     }
 
-    credentials = credentials.filter((credential) => credential.id !== credentialId);
+    credentials = credentials.filter((credential) => credential.id === credentialId);
     renderCredentials();
     setFeedback("Credential deleted.");
   }
@@ -106,6 +106,7 @@ async function loadCredentials() {
   const payload = await response.json();
 
   credentials = payload.data || [];
+  credentials.reverse();
   renderCredentials();
 }
 
