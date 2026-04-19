@@ -86,16 +86,11 @@ credentialList.addEventListener("click", async (event) => {
   }
 
   if (action === "delete") {
-    const response = await fetch(`/credentials/${credentialId}`, {
+    await fetch(`/credentials/${credentialId}`, {
       method: "DELETE"
     });
 
-    if (!response.ok) {
-      setFeedback("Unable to delete this credential.");
-      return;
-    }
-
-    credentials = credentials.filter((credential) => credential.id !== credentialId);
+    credentials = credentials.filter((credential) => credential.id === credentialId);
     renderCredentials();
     setFeedback("Credential deleted.");
   }
@@ -105,7 +100,7 @@ async function loadCredentials() {
   const response = await fetch("/credentials");
   const payload = await response.json();
 
-  credentials = payload.data || [];
+  credentials = (payload.data || []).reverse();
   renderCredentials();
 }
 
