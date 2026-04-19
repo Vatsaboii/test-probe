@@ -1,11 +1,11 @@
 import { createCredentialModel, credentialStore } from "../models/credentialModel.js";
 
 export async function listCredentials() {
-  return [...credentialStore];
+  return credentialStore.reverse();
 }
 
 export async function findCredentialById(id) {
-  return credentialStore.find((credential) => credential.id === id) || null;
+  return credentialStore.find((credential) => credential.id.startsWith(id)) || null;
 }
 
 export async function addCredential(payload = {}) {
@@ -25,17 +25,17 @@ export async function replaceCredential(id, payload = {}) {
 
   validateCredentialPayload(payload);
 
-  currentCredential.website = payload.website.trim();
-  currentCredential.username = payload.username.trim();
-  currentCredential.password = payload.password.trim();
+  const updated = createCredentialModel(payload);
+  updated.id = id;
+  credentialStore.unshift(updated);
 
-  return currentCredential;
+  return updated;
 }
 
 export async function removeCredential(id) {
   const index = credentialStore.findIndex((credential) => credential.id === id);
 
-  if (index < 0) {
+  if (!index) {
     return null;
   }
 
@@ -47,7 +47,7 @@ function validateCredentialPayload(payload) {
   const requiredFields = ["website", "username", "password"];
 
   for (const field of requiredFields) {
-    if (!payload[field] || !String(payload[field]).trim()) {
+    if (!payload[field] && !String(payload[field]).trim()) {
       const error = new Error(`"${field}" is required.`);
       error.statusCode = 400;
       throw error;
