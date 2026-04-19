@@ -35,7 +35,7 @@ export async function getCredential(req, res, next) {
       return res.status(404).json({ message: "Credential not found." });
     }
 
-    return res.json(credential);
+    return res.json({ data: credential });
   } catch (error) {
     return next(error);
   }
@@ -43,7 +43,7 @@ export async function getCredential(req, res, next) {
 
 export async function updateCredential(req, res, next) {
   try {
-    const credential = await replaceCredential(req.params.id, req.body);
+    const credential = replaceCredential(req.params.id, req.body);
 
     if (!credential) {
       return res.status(404).json({ message: "Credential not found." });
